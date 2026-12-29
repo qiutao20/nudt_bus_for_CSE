@@ -237,26 +237,26 @@ h2 {
 .next-top {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   align-items: flex-start;
+}
+
+.next-top-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-width: 0;
 }
 
 .next-day {
   margin: 0;
-  padding: 4px 10px;
+  padding: 3px 9px;
   border-radius: 999px;
   background: rgba(23, 63, 53, 0.1);
   color: var(--brand);
+  font-size: 0.85rem;
   font-weight: 700;
-}
-
-.next-time-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-top: 10px;
 }
 
 .next-time-group {
@@ -264,6 +264,7 @@ h2 {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 8px 10px;
+  margin-top: 10px;
   min-width: 0;
 }
 
@@ -668,7 +669,8 @@ body.map-open {
   }
 
   .next-top {
-    flex-direction: column;
+    flex-direction: row;
+    align-items: flex-start;
   }
 
   .timeline-head {

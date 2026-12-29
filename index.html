@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./icon.svg">
-  <link rel="stylesheet" href="./styles.css?v=20261229-route-map-v2">
+  <link rel="stylesheet" href="./styles.css?v=20261229-route-map-v4">
 </head>
 <body>
   <main class="app-shell">
@@ -81,28 +81,28 @@
 
       <article class="next-card">
         <div class="next-top">
-          <p class="card-label" id="selectedStopLabel">宿舍最近一班</p>
-          <p class="next-day" id="nextDayLabel">--</p>
-        </div>
-
-        <div class="next-time-row">
-          <div class="next-time-group">
-            <div class="next-time" id="nextTime">--:--</div>
-            <span class="next-time-hint is-hidden" id="nextTimeHint">±2分钟</span>
+          <div class="next-top-main">
+            <p class="card-label" id="selectedStopLabel">宿舍最近一班</p>
+            <p class="next-day" id="nextDayLabel">--</p>
           </div>
-          <button class="route-map-button is-hidden" id="nextMapButton" type="button" aria-label="点此查看路线图">
+          <button class="route-map-button route-map-button--compact is-hidden" id="nextMapButton" type="button" aria-label="点此查看路线图">
             <svg class="route-map-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
               <path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4Zm0 2.2 5 2.08v10.52l-5-2.08V6.2Zm-4 1.67 2-.83v10.52l-2 .83V7.87Zm14 8.26-3 1.25V6.86l3-1.25v10.52Z" fill="currentColor"/>
             </svg>
             <span>点此查看路线图</span>
           </button>
         </div>
+
+        <div class="next-time-group">
+          <div class="next-time" id="nextTime">--:--</div>
+          <span class="next-time-hint is-hidden" id="nextTimeHint">±2分钟</span>
+        </div>
         <p class="next-line" id="nextLineLabel">--</p>
         <p class="wait-text" id="waitText">--</p>
         <p class="trip-meta" id="tripMeta">--</p>
         <p class="walk-warning is-hidden" id="walkWarning">--</p>
         <p class="crowd-note is-hidden" id="crowdNote">--</p>
-        <p class="secondary-trip" id="secondaryTrip">--</p>
+        <p class="secondary-trip" id="secondaryTrip" hidden></p>
       </article>
     </section>
 
@@ -164,6 +164,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script src="./app.js?v=20261229-route-map-v3"></script>
+  <script src="./app.js?v=20261229-route-map-v4"></script>
 </body>
 </html>

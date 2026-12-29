@@ -832,7 +832,8 @@ function renderMainTrip(queryDate, stopId) {
     elements.walkWarning.textContent = "";
     elements.crowdNote.className = "crowd-note is-hidden";
     elements.crowdNote.textContent = "";
-    elements.secondaryTrip.textContent = "当天没有更多班次";
+    elements.secondaryTrip.textContent = "";
+    elements.secondaryTrip.hidden = true;
     return;
   }
   const walkWarning = getWalkWarning(nextTrip, stopId);
@@ -851,15 +852,14 @@ function renderMainTrip(queryDate, stopId) {
     elements.nextMapButton.dataset.lineLabel = routeMap ? nextTrip.lineLabel : "";
   }
   elements.nextLineLabel.innerHTML = formatTripLineHtml(nextTrip);
-  elements.waitText.textContent = `${describeTripWait(queryDate, nextTrip)} · ${buildBoardingText(nextTrip, stopId)} · ${buildDepartureText(nextTrip)}`;
+  elements.waitText.textContent = `${buildBoardingText(nextTrip, stopId)} · ${buildDepartureText(nextTrip)}`;
   elements.tripMeta.textContent = "";
   elements.tripMeta.hidden = true;
   elements.walkWarning.classList.toggle("is-hidden", !walkWarning);
   elements.walkWarning.textContent = walkWarning;
   renderCrowdNote(nextTrip);
-  elements.secondaryTrip.textContent = secondTrip
-    ? `下一班 ${formatTripTimeDisplay(secondTrip)} · （${buildDepartureText(secondTrip)}）`
-    : "当天没有更多班次";
+  elements.secondaryTrip.textContent = "";
+  elements.secondaryTrip.hidden = true;
 }
 
 function createTimelineItem(trip, queryDate, stopId) {
