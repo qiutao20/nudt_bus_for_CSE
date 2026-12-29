@@ -720,27 +720,20 @@ function describeTripWait(fromDate, trip) {
     return describeWait(fromDate, trip.boardingDate);
   }
 
-  const minWait = Math.round((trip.earliestBoardingDate - fromDate) / (60 * 1000));
   const maxWait = Math.round((trip.latestBoardingDate - fromDate) / (60 * 1000));
 
   if (maxWait <= 0) {
-    return `可能刚过站或正在进站（±${ARRIVAL_FLUCTUATION_MINUTES}分钟）`;
+    return "可能刚过站或正在进站";
   }
 
-  if (minWait <= 0) {
-    if (fromDate > trip.boardingDate) {
-      return `可能刚过站或即将到站（最晚约 ${maxWait} 分钟后）`;
-    }
-    return `即将到站（±${ARRIVAL_FLUCTUATION_MINUTES}分钟）`;
+  if (fromDate > trip.boardingDate) {
+    return "可能刚过站或即将到站";
   }
 
-  return `约 ${describeWait(fromDate, trip.boardingDate)}（±${ARRIVAL_FLUCTUATION_MINUTES}分钟）`;
+  return describeWait(fromDate, trip.boardingDate);
 }
 
 function buildBoardingText(trip, stopId) {
-  if (trip.isFloatingArrival) {
-    return `${STOPS[stopId].label} 预计 ${formatTime(trip.boardingDate)}（±${ARRIVAL_FLUCTUATION_MINUTES}分钟）可上车`;
-  }
   return `${STOPS[stopId].label} ${formatTime(trip.boardingDate)} 可上车`;
 }
 
@@ -865,7 +858,7 @@ function renderMainTrip(queryDate, stopId) {
   elements.walkWarning.textContent = walkWarning;
   renderCrowdNote(nextTrip);
   elements.secondaryTrip.textContent = secondTrip
-    ? `下一班 ${formatTripTimeDisplay(secondTrip)}${secondTrip.isFloatingArrival ? `（±${ARRIVAL_FLUCTUATION_MINUTES}分钟）` : ""} · （${buildDepartureText(secondTrip)}）`
+    ? `下一班 ${formatTripTimeDisplay(secondTrip)} · （${buildDepartureText(secondTrip)}）`
     : "当天没有更多班次";
 }
 
