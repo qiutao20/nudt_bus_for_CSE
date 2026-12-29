@@ -5,10 +5,36 @@
 };
 
 const COLLEGE_OFFSET_SPECIAL_MINUTES = 7;
+const ARRIVAL_FLUCTUATION_MINUTES = 2;
 const STOP_STORAGE_KEY = "bus-stop-preference";
-const UPDATE_NOTICE_STORAGE_KEY = "bus-update-notice-2026-12-24-loop1";
+const UPDATE_NOTICE_STORAGE_KEY = "bus-update-notice-2026-12-29-map-float";
 const UPDATE_NOTICE_DISMISSED_VALUE = "dismissed";
-const UPDATE_NOTICE_EXPIRES_AT = new Date(2027, 0, 3, 0, 0, 0, 0).getTime();
+const UPDATE_NOTICE_EXPIRES_AT = new Date(2027, 0, 12, 0, 0, 0, 0).getTime();
+
+const ROUTE_MAPS = {
+  "环线1路": {
+    title: "环线1路 · 抽象路线图",
+    src: "./maps/loop1.png",
+  },
+  "观光车1路": {
+    title: "接驳车1路（一食堂路口左拐） · 抽象路线图",
+    src: "./maps/shuttle1.png",
+  },
+  "观光车2路": {
+    title: "接驳车2路（一食堂路口右拐） · 抽象路线图",
+    src: "./maps/shuttle2.png",
+  },
+  "就餐专线": {
+    title: "就餐专线 · 抽象路线图",
+    src: "./maps/dining.png",
+  },
+  "就餐专线v2": {
+    title: "就餐专线 · 抽象路线图",
+    src: "./maps/dining.png",
+  },
+};
+
+const ROUTE_MAP_ICON_SVG = '<svg class="route-map-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4Zm0 2.2 5 2.08v10.52l-5-2.08V6.2Zm-4 1.67 2-.83v10.52l-2 .83V7.87Zm14 8.26-3 1.25V6.86l3-1.25v10.52Z" fill="currentColor"/></svg>';
 
 const STOPS = {
   dorm: {
@@ -239,6 +265,8 @@ const elements = {
   selectedStopLabel: document.getElementById("selectedStopLabel"),
   nextDayLabel: document.getElementById("nextDayLabel"),
   nextTime: document.getElementById("nextTime"),
+  nextTimeHint: document.getElementById("nextTimeHint"),
+  nextMapButton: document.getElementById("nextMapButton"),
   nextLineLabel: document.getElementById("nextLineLabel"),
   waitText: document.getElementById("waitText"),
   tripMeta: document.getElementById("tripMeta"),
@@ -254,6 +282,11 @@ const elements = {
   updateNotice: document.getElementById("updateNotice"),
   updateNoticeClose: document.getElementById("updateNoticeClose"),
   updateNoticeDismiss: document.getElementById("updateNoticeDismiss"),
+  routeMapModal: document.getElementById("routeMapModal"),
+  routeMapTitle: document.getElementById("routeMapTitle"),
+  routeMapImage: document.getElementById("routeMapImage"),
+  routeMapOpenLink: document.getElementById("routeMapOpenLink"),
+  routeMapClose: document.getElementById("routeMapClose"),
   stopButtons: [...document.querySelectorAll("[data-stop]")],
   modeButtons: [...document.querySelectorAll("[data-query-mode]")],
 };
@@ -338,6 +371,63 @@ function initializeUpdateNotice() {
   if (shouldShowUpdateNotice()) {
     showUpdateNotice();
   }
+}
+
+function getRouteMapForLine(lineLabel) {
+  return ROUTE_MAPS[lineLabel] || null;
+}
+
+function openRouteMap(lineLabel) {
+  const mapInfo = getRouteMapForLine(lineLabel);
+  if (!mapInfo || !elements.routeMapModal) {
+    return;
+  }
+
+  elements.routeMapTitle.textContent = mapInfo.title;
+  elements.routeMapImage.src = mapInfo.src;
+  elements.routeMapImage.alt = mapInfo.title;
+  if (elements.routeMapOpenLink) {
+    elements.routeMapOpenLink.href = mapInfo.src;
+  }
+  elements.routeMapModal.hidden = false;
+  document.body.classList.add("map-open");
+  elements.routeMapClose.focus();
+}
+
+function closeRouteMap() {
+  if (!elements.routeMapModal || elements.routeMapModal.hidden) {
+    return;
+  }
+
+  elements.routeMapModal.hidden = true;
+  document.body.classList.remove("map-open");
+}
+
+function initializeRouteMapModal() {
+  if (!elements.routeMapModal) {
+    return;
+  }
+
+  elements.routeMapClose.addEventListener("click", closeRouteMap);
+  elements.routeMapModal.addEventListener("click", (event) => {
+    if (event.target.dataset.routeMapClose !== undefined) {
+      closeRouteMap();
+    }
+  });
+
+  if (elements.nextMapButton) {
+    elements.nextMapButton.addEventListener("click", () => {
+      if (elements.nextMapButton.dataset.lineLabel) {
+        openRouteMap(elements.nextMapButton.dataset.lineLabel);
+      }
+    });
+  }
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !elements.routeMapModal.hidden) {
+      closeRouteMap();
+    }
+  });
 }
 
 function readInitialStop() {
@@ -527,6 +617,15 @@ function buildTrip(service, departure, date, stopId) {
     stopDates[key] = addMinutes(departureDate, offset);
   });
 
+  const boardingDate = stopDates[stopId];
+  const isFloatingArrival = selectedStopOffset > 0;
+  const earliestBoardingDate = isFloatingArrival
+    ? addMinutes(boardingDate, -ARRIVAL_FLUCTUATION_MINUTES)
+    : boardingDate;
+  const latestBoardingDate = isFloatingArrival
+    ? addMinutes(boardingDate, ARRIVAL_FLUCTUATION_MINUTES)
+    : boardingDate;
+
   return {
     lineLabel: service.lineLabel,
     origin: service.origin,
@@ -535,7 +634,11 @@ function buildTrip(service, departure, date, stopId) {
       ? `${service.origin} -> ${service.destination} -> ${service.origin}（环线）`
       : service.routeLabel,
     departureTime: departure,
-    boardingDate: stopDates[stopId],
+    stopOffset: selectedStopOffset,
+    isFloatingArrival,
+    boardingDate,
+    earliestBoardingDate,
+    latestBoardingDate,
     stopDates,
     crowd: getCrowdLevel(service.lineLabel, stopId, departure),
   };
@@ -552,7 +655,7 @@ function getUpcomingTrips(queryDate, stopId, count = 6) {
   const firstDay = startOfDay(queryDate);
   const nextDay = addDays(firstDay, 1);
   return buildTripsForDate(firstDay, stopId)
-    .filter((trip) => trip.boardingDate >= queryDate && trip.boardingDate < nextDay)
+    .filter((trip) => trip.latestBoardingDate >= queryDate && trip.boardingDate < nextDay)
     .slice(0, count);
 }
 
@@ -606,7 +709,43 @@ function describeWait(fromDate, toDate) {
   return `${parts.join(" ")}后`;
 }
 
+function formatTripTimeDisplay(trip) {
+  if (!trip.isFloatingArrival) {
+    return formatTime(trip.boardingDate);
+  }
+  return `${formatTime(trip.earliestBoardingDate)}–${formatTime(trip.latestBoardingDate)}`;
+}
+
+function describeTripWait(fromDate, trip) {
+  if (!trip.isFloatingArrival) {
+    return describeWait(fromDate, trip.boardingDate);
+  }
+
+  const minWait = Math.round((trip.earliestBoardingDate - fromDate) / (60 * 1000));
+  const maxWait = Math.round((trip.latestBoardingDate - fromDate) / (60 * 1000));
+
+  if (maxWait <= 0) {
+    return `可能刚过站或正在进站（±${ARRIVAL_FLUCTUATION_MINUTES} 分钟浮动）`;
+  }
+
+  if (minWait <= 0) {
+    if (fromDate > trip.boardingDate) {
+      return `可能刚过站或即将到站（最晚约 ${maxWait} 分钟后）`;
+    }
+    return `即将到站（最晚约 ${maxWait} 分钟后）`;
+  }
+
+  if (maxWait < 60) {
+    return `约 ${minWait}–${maxWait} 分钟后`;
+  }
+
+  return `约 ${describeWait(fromDate, trip.boardingDate)}（±${ARRIVAL_FLUCTUATION_MINUTES} 分钟）`;
+}
+
 function buildBoardingText(trip, stopId) {
+  if (trip.isFloatingArrival) {
+    return `${STOPS[stopId].label} 预计 ${formatTripTimeDisplay(trip)} 到站（±${ARRIVAL_FLUCTUATION_MINUTES}分钟）`;
+  }
   return `${STOPS[stopId].label} ${formatTime(trip.boardingDate)} 可上车`;
 }
 
@@ -689,6 +828,14 @@ function renderMainTrip(queryDate, stopId) {
     elements.selectedStopLabel.textContent = `${STOPS[stopId].label}最近一班`;
     elements.nextDayLabel.textContent = "今天";
     elements.nextTime.textContent = "—";
+    elements.nextTime.classList.remove("next-time--range");
+    if (elements.nextTimeHint) {
+      elements.nextTimeHint.classList.add("is-hidden");
+    }
+    if (elements.nextMapButton) {
+      elements.nextMapButton.classList.add("is-hidden");
+      elements.nextMapButton.dataset.lineLabel = "";
+    }
     elements.nextLineLabel.textContent = "当天已无可乘班次";
     elements.waitText.textContent = "请查看其他上车点或选择其他日期";
     elements.tripMeta.textContent = "";
@@ -701,25 +848,36 @@ function renderMainTrip(queryDate, stopId) {
     return;
   }
   const walkWarning = getWalkWarning(nextTrip, stopId);
+  const routeMap = getRouteMapForLine(nextTrip.lineLabel);
 
   elements.selectedStopLabel.textContent = `${STOPS[stopId].label}最近一班`;
   elements.nextDayLabel.textContent = getReferenceDayLabel(nextTrip.boardingDate, queryDate);
-  elements.nextTime.textContent = formatTime(nextTrip.boardingDate);
+  elements.nextTime.textContent = formatTripTimeDisplay(nextTrip);
+  elements.nextTime.classList.toggle("next-time--range", Boolean(nextTrip.isFloatingArrival));
+  if (elements.nextTimeHint) {
+    elements.nextTimeHint.classList.toggle("is-hidden", !nextTrip.isFloatingArrival);
+    elements.nextTimeHint.textContent = `预计到站 ±${ARRIVAL_FLUCTUATION_MINUTES}分钟`;
+  }
+  if (elements.nextMapButton) {
+    elements.nextMapButton.classList.toggle("is-hidden", !routeMap);
+    elements.nextMapButton.dataset.lineLabel = routeMap ? nextTrip.lineLabel : "";
+  }
   elements.nextLineLabel.innerHTML = formatTripLineHtml(nextTrip);
-  elements.waitText.textContent = `${describeWait(queryDate, nextTrip.boardingDate)} · ${buildBoardingText(nextTrip, stopId)} · ${buildDepartureText(nextTrip)}`;
+  elements.waitText.textContent = `${describeTripWait(queryDate, nextTrip)} · ${buildBoardingText(nextTrip, stopId)} · ${buildDepartureText(nextTrip)}`;
   elements.tripMeta.textContent = "";
   elements.tripMeta.hidden = true;
   elements.walkWarning.classList.toggle("is-hidden", !walkWarning);
   elements.walkWarning.textContent = walkWarning;
   renderCrowdNote(nextTrip);
   elements.secondaryTrip.textContent = secondTrip
-    ? `下一班 ${formatTime(secondTrip.boardingDate)} · （${buildDepartureText(secondTrip)}）`
+    ? `下一班 ${formatTripTimeDisplay(secondTrip)}${secondTrip.isFloatingArrival ? "（±2分）" : ""} · （${buildDepartureText(secondTrip)}）`
     : "当天没有更多班次";
 }
 
 function createTimelineItem(trip, queryDate, stopId) {
   const item = document.createElement("article");
   const head = document.createElement("div");
+  const headMain = document.createElement("div");
   const time = document.createElement("strong");
   const day = document.createElement("span");
   const line = document.createElement("p");
@@ -729,6 +887,7 @@ function createTimelineItem(trip, queryDate, stopId) {
 
   item.className = "timeline-item";
   head.className = "timeline-head";
+  headMain.className = "timeline-head-main";
   time.className = "timeline-time";
   day.className = "timeline-day";
   line.className = "timeline-line";
@@ -736,15 +895,34 @@ function createTimelineItem(trip, queryDate, stopId) {
   warning.className = "timeline-warning";
   wait.className = "timeline-wait";
 
-  time.textContent = formatTime(trip.boardingDate);
+  time.textContent = formatTripTimeDisplay(trip);
   day.textContent = getReferenceDayLabel(trip.boardingDate, queryDate);
   line.innerHTML = formatTripLineHtml(trip);
   meta.textContent = `（${buildDepartureText(trip)}） · ${buildBoardingText(trip, stopId)}`;
   warning.textContent = getWalkWarning(trip, stopId);
-  wait.textContent = describeWait(queryDate, trip.boardingDate);
+  wait.textContent = describeTripWait(queryDate, trip);
 
-  head.appendChild(time);
-  head.appendChild(day);
+  headMain.appendChild(time);
+  if (trip.isFloatingArrival) {
+    const floatBadge = document.createElement("span");
+    floatBadge.className = "timeline-float-badge";
+    floatBadge.textContent = `±${ARRIVAL_FLUCTUATION_MINUTES}分`;
+    headMain.appendChild(floatBadge);
+  }
+  headMain.appendChild(day);
+  head.appendChild(headMain);
+
+  const routeMap = getRouteMapForLine(trip.lineLabel);
+  if (routeMap) {
+    const mapButton = document.createElement("button");
+    mapButton.type = "button";
+    mapButton.className = "route-map-button route-map-button--compact";
+    mapButton.dataset.lineLabel = trip.lineLabel;
+    mapButton.innerHTML = `${ROUTE_MAP_ICON_SVG}<span>路线图</span>`;
+    mapButton.addEventListener("click", () => openRouteMap(trip.lineLabel));
+    head.appendChild(mapButton);
+  }
+
   item.appendChild(head);
   item.appendChild(line);
   item.appendChild(meta);
@@ -874,6 +1052,7 @@ elements.feedbackForm.addEventListener("submit", handleFeedbackSubmit);
 
 render();
 initializeUpdateNotice();
+initializeRouteMapModal();
 setInterval(() => {
   renderClock();
   if (state.queryMode === "now") {

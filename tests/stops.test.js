@@ -86,6 +86,10 @@ function loadAppForTesting() {
     getUpcomingTrips,
     renderMainTrip,
     formatTripLineHtml,
+    formatTripTimeDisplay,
+    describeTripWait,
+    getRouteMapForLine,
+    ARRIVAL_FLUCTUATION_MINUTES,
   })`, context);
 }
 
@@ -328,4 +332,47 @@ test("both weekend days follow the posted departure times for each shuttle", () 
     assert.deepEqual([...services[0].departures], "07:50 08:30 09:10 09:50 10:30 11:10 11:50 12:30 14:40 15:20 16:00 16:40 17:25 17:50 18:15 18:40 19:05 19:30 19:55 20:20 20:45 21:10 21:35 22:00 22:25".split(" "));
     assert.deepEqual([...services[1].departures], "08:10 08:50 09:30 10:10 10:50 11:30 12:10 14:20 15:00 15:40 16:20 17:00".split(" "));
   }
+});
+
+test("non-origin arrivals use a +-2 minute floating window and stay visible in queries", () => {
+  assert.equal(app.ARRIVAL_FLUCTUATION_MINUTES, 2);
+  const weekday = new Date(2026, 11, 29); // Tuesday
+  const loopOne = app.SCHEDULES.everyday.find((service) => service.lineLabel === "环线1路");
+
+  const originTrip = app.buildTrip(loopOne, "07:30", weekday, "dorm");
+  assert.equal(originTrip.isFloatingArrival, false);
+  assert.equal(originTrip.earliestBoardingDate.getTime(), originTrip.boardingDate.getTime());
+  assert.equal(originTrip.latestBoardingDate.getTime(), originTrip.boardingDate.getTime());
+
+  const enRouteTrip = app.buildTrip(loopOne, "07:30", weekday, "college");
+  assert.equal(enRouteTrip.isFloatingArrival, true);
+  assert.equal(enRouteTrip.earliestBoardingDate.getMinutes(), 35);
+  assert.equal(enRouteTrip.boardingDate.getMinutes(), 37);
+  assert.equal(enRouteTrip.latestBoardingDate.getMinutes(), 39);
+  assert.equal(app.formatTripTimeDisplay(enRouteTrip), "07:35–07:39");
+
+  // Querying at 07:38 (1 min past nominal 07:37) should still include the 07:30->07:37 trip
+  const tripsAt738 = app.getUpcomingTrips(new Date(2026, 11, 29, 7, 38), "college", 3);
+  assert.equal(tripsAt738[0].lineLabel, "环线1路");
+  assert.equal(tripsAt738[0].departureTime, "07:30");
+  assert.match(app.describeTripWait(new Date(2026, 11, 29, 7, 38), tripsAt738[0]), /可能刚过站或即将到站/);
+
+  // Querying at 07:40 (3 min past nominal 07:37) should exclude the 07:30 trip
+  const tripsAt740 = app.getUpcomingTrips(new Date(2026, 11, 29, 7, 40), "college", 3);
+  assert.ok(!tripsAt740.some((t) => t.lineLabel === "环线1路" && t.departureTime === "07:30"));
+});
+
+test("route abstract maps are configured and exist on disk", () => {
+  for (const lineLabel of ["环线1路", "观光车1路", "观光车2路", "就餐专线"]) {
+    const mapInfo = app.getRouteMapForLine(lineLabel);
+    assert.ok(mapInfo, `missing map for ${lineLabel}`);
+    assert.ok(fs.existsSync(path.join(projectRoot, mapInfo.src)), `missing file ${mapInfo.src}`);
+  }
+  assert.equal(app.getRouteMapForLine("线路8"), null);
+
+  const html = fs.readFileSync(path.join(projectRoot, "index.html"), "utf8");
+  assert.match(html, /2026年12月29日/);
+  assert.match(html, /一般浮动2分钟左右/);
+  assert.match(html, /增加每一线路的运行图/);
+  assert.match(html, /id="routeMapModal"/);
 });

@@ -32,6 +32,7 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html app.js styles.css icon.svg manifest.webmanifest sw.js _site/
+          cp -r maps _site/
           touch _site/.nojekyll
 
       - name: Upload artifact

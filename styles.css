@@ -250,12 +250,96 @@ h2 {
   font-weight: 700;
 }
 
-.next-time {
+.next-time-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
   margin-top: 10px;
+}
+
+.next-time-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 10px;
+  min-width: 0;
+}
+
+.next-time {
   font-size: clamp(3rem, 10vw, 4.2rem);
   line-height: 1;
   font-weight: 700;
   color: var(--brand);
+}
+
+.next-time--range {
+  font-size: clamp(2.05rem, 8.2vw, 3.25rem);
+  letter-spacing: -0.02em;
+}
+
+.next-time-hint {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--highlight-soft);
+  color: var(--highlight);
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.next-time-hint.is-hidden,
+.route-map-button.is-hidden {
+  display: none;
+}
+
+.route-map-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #d97536 0%, var(--highlight) 100%);
+  color: #fffaf3;
+  font-size: 0.94rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(201, 109, 50, 0.28);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+}
+
+.route-map-button:hover {
+  filter: brightness(1.05);
+  box-shadow: 0 8px 20px rgba(201, 109, 50, 0.36);
+}
+
+.route-map-button:active {
+  transform: translateY(1px);
+}
+
+.route-map-button:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.route-map-button--compact {
+  padding: 7px 13px;
+  font-size: 0.86rem;
+  box-shadow: 0 4px 12px rgba(201, 109, 50, 0.24);
+}
+
+.route-map-icon {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
 }
 
 .next-line {
@@ -322,13 +406,34 @@ h2 {
   display: flex;
   justify-content: space-between;
   gap: 10px;
+  align-items: center;
+}
+
+.timeline-head-main {
+  display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
+  gap: 6px 10px;
+  min-width: 0;
 }
 
 .timeline-time {
   font-size: 1.2rem;
   font-weight: 700;
   color: var(--brand);
+}
+
+.timeline-float-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--highlight-soft);
+  color: var(--highlight);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
 }
 
 .timeline-day {
@@ -482,8 +587,97 @@ h2 {
   min-width: 94px;
 }
 
-body.notice-open {
+body.notice-open,
+body.map-open {
   overflow: hidden;
+}
+
+.route-map-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+}
+
+.route-map-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 34, 30, 0.62);
+  backdrop-filter: blur(2px);
+}
+
+.route-map-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(680px, 100%);
+  max-height: min(90vh, 860px);
+  padding: 18px;
+  border: 1px solid rgba(23, 63, 53, 0.16);
+  border-radius: var(--radius-lg);
+  background: #fffdf8;
+  box-shadow: 0 24px 70px rgba(23, 63, 53, 0.3);
+}
+
+.route-map-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.route-map-header h2 {
+  margin-top: 4px;
+  line-height: 1.35;
+}
+
+.route-map-close {
+  flex: 0 0 auto;
+  padding: 9px 14px;
+  border: 1px solid rgba(23, 63, 53, 0.16);
+  border-radius: var(--radius-md);
+  background: rgba(23, 63, 53, 0.06);
+  color: var(--brand);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.route-map-close:hover {
+  background: rgba(23, 63, 53, 0.12);
+}
+
+.route-map-body {
+  margin-top: 14px;
+  overflow: auto;
+  border-radius: var(--radius-md);
+  background: #fdfdfb;
+  border: 1px solid rgba(23, 63, 53, 0.08);
+  text-align: center;
+}
+
+.route-map-image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.route-map-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+.route-map-open-link {
+  color: var(--highlight);
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.route-map-open-link:hover {
+  text-decoration: underline;
 }
 
 @media (max-width: 640px) {
@@ -493,9 +687,13 @@ body.notice-open {
     padding: 18px;
   }
 
-  .next-top,
-  .timeline-head {
+  .next-top {
     flex-direction: column;
+  }
+
+  .timeline-head {
+    flex-direction: row;
+    align-items: center;
   }
 
   .hero-head {
