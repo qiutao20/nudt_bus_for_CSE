@@ -1,0 +1,56 @@
+{
+  "version": "v-bb6555941e90",
+  "updatedAt": "2026-12-29T05:12:17.186Z",
+  "files": [
+    {
+      "path": "app.js",
+      "sha256": "964fc74e88e613db359b72dfe3e6d6e91e0460675da64e3113b7ecf02e8794e4",
+      "size": 36803
+    },
+    {
+      "path": "icon.svg",
+      "sha256": "f511ae91d24b9884dd558611b19d39622b0661002e75a55777f036f3a46607ea",
+      "size": 788
+    },
+    {
+      "path": "index.html",
+      "sha256": "ff99a6e1c97d25b8467fa83a828351979223b00cb7e1722e9ab2903ada385772",
+      "size": 9828
+    },
+    {
+      "path": "manifest.webmanifest",
+      "sha256": "32067a0ed5a2c9dfbb69c1685739a3e6d20f972a66038ed6b917e68ecb79f77f",
+      "size": 312
+    },
+    {
+      "path": "maps/dining.png",
+      "sha256": "560fe2457f45cc9da961ccc5a55e52bb7421187becceb9ecdac2a31957209ddc",
+      "size": 215739
+    },
+    {
+      "path": "maps/loop1.png",
+      "sha256": "ade4aa58771b71aa804eb74ad6fb8370a82dc8b0fed1feb978c10c96275e0bf0",
+      "size": 281904
+    },
+    {
+      "path": "maps/shuttle1.png",
+      "sha256": "e7fc6bf8e7839ea5777fcd8ddea0a51c86ce6068af8746027574d8f44c8942e6",
+      "size": 292620
+    },
+    {
+      "path": "maps/shuttle2.png",
+      "sha256": "52ed3ca17c2254f897b6607b121a77d8f5fa3410419ee2a1caee83aae936a08c",
+      "size": 295441
+    },
+    {
+      "path": "styles.css",
+      "sha256": "efaa957d500628cfc37c845a362b74502d5a0c6b569406424898e165a9ce4943",
+      "size": 14166
+    },
+    {
+      "path": "sw.js",
+      "sha256": "c630cad23df7789a4c2685fbd8f8f5dad4d91e67595f327806bd0b8804451204",
+      "size": 163
+    }
+  ]
+}

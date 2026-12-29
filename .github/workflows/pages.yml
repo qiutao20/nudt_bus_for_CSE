@@ -28,11 +28,17 @@ jobs:
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
       - name: Prepare static site
         run: |
           mkdir -p _site
           cp index.html app.js styles.css icon.svg manifest.webmanifest sw.js _site/
           cp -r maps _site/
+          node scripts/generate-version.mjs --out _site/version.json
           touch _site/.nojekyll
 
       - name: Upload artifact

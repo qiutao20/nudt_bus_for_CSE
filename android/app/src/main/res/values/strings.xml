@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">班车查询</string>
+    <string name="update_ready_message">已同步最新班车时刻表</string>
+    <string name="update_reload_now">立即刷新</string>
+    <string name="update_dismiss">关闭提示</string>
+</resources>

@@ -1,0 +1,169 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#173f35">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="班车查询">
+  <title>班车查询</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="stylesheet" href="./styles.css?v=20261229-route-map-v4">
+</head>
+<body>
+  <main class="app-shell">
+    <nav class="commute-nav" aria-label="通勤网站切换">
+      <a href="https://nudtbus.online/">一三号院间通勤</a>
+      <a href="https://bus2.qiutao20.online/" aria-current="page">三号院内通勤</a>
+    </nav>
+    <section class="hero">
+      <div class="hero-top">
+        <p class="eyebrow">班车查询</p>
+        <span class="star-link">到github<a href="https://github.com/qiutao20/nudt_bus_for_CSE" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 点个 star 支持作者（新窗口打开）">点个star支持作者~⭐</a></span>
+      </div>
+      <div class="hero-head">
+        <div>
+          <h1>最近一班</h1>
+          <p class="hero-copy">选择上车点，直接看现在或指定时间最近能坐上的车。</p>
+        </div>
+
+        <div class="clock-card">
+          <div class="clock-time" id="currentTime">--:--</div>
+          <p class="clock-date" id="currentDate">--</p>
+        </div>
+      </div>
+
+      <div class="query-bar">
+        <div class="query-mode" role="tablist" aria-label="选择查询模式">
+          <button class="mode-button active" data-query-mode="now" type="button">按现在</button>
+          <button class="mode-button" data-query-mode="manual" type="button">手动时间</button>
+        </div>
+
+        <div class="manual-field is-hidden" id="manualField">
+          <span class="field-label">查询时间</span>
+          <div class="query-datetime-controls">
+            <input class="time-input" id="queryDate" type="date" aria-label="查询日期">
+            <select class="time-input" id="queryHour" aria-label="查询小时（24小时制）"></select>
+            <span aria-hidden="true">:</span>
+            <select class="time-input" id="queryMinute" aria-label="查询分钟"></select>
+          </div>
+          <input id="queryDateTime" type="hidden">
+        </div>
+      </div>
+
+      <div class="query-meta">
+        <span class="schedule-badge" id="activeScheduleLabel">--</span>
+        <span class="query-reference" id="queryReferenceText">--</span>
+      </div>
+      <p class="query-note" id="queryReferenceNote">--</p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>上车点</h2>
+      </div>
+
+      <div class="stop-toggle" role="tablist" aria-label="选择上车点">
+        <button class="stop-button active" data-stop="dorm" type="button">宿舍</button>
+        <button class="stop-button" data-stop="college" type="button">系统楼</button>
+        <button class="stop-button" data-stop="eastGate" type="button">东门</button>
+        <button class="stop-button" data-stop="northGate" type="button">北门</button>
+        <button class="stop-button" data-stop="secondCanteen" type="button">
+          二食堂<span class="stop-button-note">（去往研究生宿舍）</span>
+        </button>
+        <button class="stop-button" data-stop="secondCanteenToCollege" type="button">
+          二食堂<span class="stop-button-note">（去往系统楼）</span>
+        </button>
+      </div>
+
+      <article class="next-card">
+        <div class="next-top">
+          <div class="next-top-main">
+            <p class="card-label" id="selectedStopLabel">宿舍最近一班</p>
+            <p class="next-day" id="nextDayLabel">--</p>
+          </div>
+          <button class="route-map-button route-map-button--compact is-hidden" id="nextMapButton" type="button" aria-label="点此查看路线图">
+            <svg class="route-map-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4Zm0 2.2 5 2.08v10.52l-5-2.08V6.2Zm-4 1.67 2-.83v10.52l-2 .83V7.87Zm14 8.26-3 1.25V6.86l3-1.25v10.52Z" fill="currentColor"/>
+            </svg>
+            <span>点此查看路线图</span>
+          </button>
+        </div>
+
+        <div class="next-time-group">
+          <div class="next-time" id="nextTime">--:--</div>
+          <span class="next-time-hint is-hidden" id="nextTimeHint">±2分钟</span>
+        </div>
+        <p class="next-line" id="nextLineLabel">--</p>
+        <p class="wait-text" id="waitText">--</p>
+        <p class="trip-meta" id="tripMeta">--</p>
+        <p class="walk-warning is-hidden" id="walkWarning">--</p>
+        <p class="crowd-note is-hidden" id="crowdNote">--</p>
+        <p class="secondary-trip" id="secondaryTrip" hidden></p>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>后面几班</h2>
+      </div>
+
+      <div class="timeline" id="timeline"></div>
+      <p class="timeline-note" id="timelineNote">--</p>
+    </section>
+
+    <section class="panel feedback-panel">
+      <div class="panel-head">
+        <h2>意见收集</h2>
+      </div>
+      <form class="feedback-form" id="feedbackForm">
+        <textarea class="feedback-input" id="feedbackText" rows="4" placeholder="比如：某些时间点还想加提醒，或者界面哪里不顺手"></textarea>
+        <input class="time-input" id="feedbackContact" type="text" placeholder="可选：联系方式，方便我们回复您">
+        <button class="submit-button" type="submit">提交意见</button>
+      </form>
+      <p class="feedback-status" id="feedbackStatus">2026-10-15 接驳车1路（一食堂路口<span class="turn-direction">左</span>拐）、2路时刻</p>
+    </section>
+
+    <details class="notes">
+      <summary>说明</summary>
+      <div class="notes-body">
+        <p>已录入环线1路、接驳车1路（一食堂路口<span class="turn-direction">左</span>拐）、接驳车2路（一食堂路口<span class="turn-direction">右</span>拐）、就餐专线、线路 2 / 5 / 7 / 8 的周一至周四、周五、周六、周日规则；接驳车1路（一食堂路口<span class="turn-direction">左</span>拐）、2路在工作日、周末及法定节假日运行；普通周末接驳车1路运行25班、2路运行12班；法定节假日采用独立时刻表。</p>
+        <p>法定节假日仅运行接驳车1路（一食堂路口<span class="turn-direction">左</span>拐）、2路，调休上班日采用周一至周四运行表。2026 年为国务院正式安排；2027 年暂采用预设日期，正式通知发布后更新。</p>
+        <p>时间偏移经验：线路 2 为佳园到宿舍 20 分钟；线路 5 为景园到宿舍 15 分钟；线路 7 为四号院到宿舍 40 分钟；线路 8 为一号院到宿舍 25 分钟，宿舍到系统楼 8 分钟。</p>
+        <p>对于环线1路，发车到系统楼时间偏移设置为 7 分钟；接驳车1路（一食堂路口<span class="turn-direction">左</span>拐）从宿舍始发，依次经过二食堂（去往系统楼）、激光所和系统楼；接驳车2路（一食堂路口<span class="turn-direction">右</span>拐）从宿舍发车，5 分钟到系统楼、8 分钟到二食堂（去往研究生宿舍）；就餐专线从系统楼始发，约 8 分钟到二食堂（去往系统楼），可在系统楼和两个方向的二食堂上车点显示。</p>
+        <p>到站时间说明：由于车辆运行速度、路况等不可抗力因素，非始发站到站时间为预测值，按 ±2 分钟浮动区间展示，查询时也会保留浮动区间内可能尚未过站的班次。</p>
+      </div>
+    </details>
+  </main>
+
+  <div class="update-notice" id="updateNotice" role="dialog" aria-modal="true" aria-labelledby="updateNoticeTitle" hidden>
+    <div class="update-notice-backdrop" data-update-notice-close></div>
+    <section class="update-notice-card">
+      <h2 id="updateNoticeTitle">更新公告</h2>
+      <p class="update-notice-copy">1、由于运行速度等不可抗力因素，到站时间为预测，一般浮动2分钟左右，现已优化查询逻辑。</p>
+      <p class="update-notice-copy">2、增加每一线路的运行图，方便乘车。</p>
+      <p class="update-notice-copy" style="text-align: right"><time datetime="2026-12-29">2026年12月29日</time></p>
+      <div class="update-notice-actions">
+        <button class="notice-secondary-button" id="updateNoticeDismiss" type="button">下次不再弹出</button>
+        <button class="submit-button notice-primary-button" id="updateNoticeClose" type="button">知道了</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="route-map-modal" id="routeMapModal" role="dialog" aria-modal="true" aria-label="班车路线图" hidden>
+    <div class="route-map-backdrop" data-route-map-close></div>
+    <section class="route-map-card">
+      <button class="route-map-close" id="routeMapClose" type="button" aria-label="关闭路线图">×</button>
+      <div class="route-map-body">
+        <img class="route-map-image" id="routeMapImage" src="" alt="班车路线图">
+      </div>
+    </section>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="./app.js?v=20261229-route-map-v5"></script>
+</body>
+</html>
