@@ -1,6 +1,6 @@
 {
-  "version": "v-29fce8c87d3f",
-  "updatedAt": "2026-12-29T05:34:24.528Z",
+  "version": "v-15e731604206",
+  "updatedAt": "2026-12-29T05:37:59.144Z",
   "files": [
     {
       "path": "app.js",
@@ -29,8 +29,8 @@
     },
     {
       "path": "index.html",
-      "sha256": "7527ca0064cb5060bbf4ecb880770b3fcbf3c202122674df5ae8c88054a11030",
-      "size": 7537
+      "sha256": "76749e098bd7c0af0abe447d2e4f5a1f858da87bd4c59cb3fd7ff6b4bd71d4ba",
+      "size": 7908
     },
     {
       "path": "manifest.webmanifest",
@@ -39,13 +39,13 @@
     },
     {
       "path": "styles.css",
-      "sha256": "f80e46ed8630ad824bccfe33be1a79e294742140311caed82033c678b3785f26",
-      "size": 18611
+      "sha256": "9a8c722eca4bc843fa8a9005397d2324371533c236244d812bcfd99235f8bc55",
+      "size": 19198
     },
     {
       "path": "sw.js",
-      "sha256": "d96af980487cd2ce9d7e3c291f06da8613d0c4cd19028ec6a97d5bc223eb88eb",
-      "size": 2852
+      "sha256": "ee78672a8797d4fde78117f35c452bffb6132b1a7cb97dae9f0d7e0472d61d6c",
+      "size": 2854
     }
   ]
 }

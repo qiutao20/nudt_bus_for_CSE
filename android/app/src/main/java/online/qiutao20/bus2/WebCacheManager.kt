@@ -85,6 +85,23 @@ class WebCacheManager(
         return readBundledVersion()
     }
 
+    fun isUsingCachedUpdate(): Boolean {
+        return getActiveWebDir() != null
+    }
+
+    fun getLastCheckAt(): Long {
+        return prefs.getLong(keyLastCheckAt, 0L)
+    }
+
+    fun clearOnlineCache() {
+        prefs.edit()
+            .remove(keyActiveVersion)
+            .remove(keyLastCheckAt)
+            .apply()
+        versionsRoot.deleteRecursively()
+        stagingRoot.deleteRecursively()
+    }
+
     private fun readBundledVersion(): String? {
         return try {
             context.assets.open("$bundledAssetsSubdir/version.json").use { input ->

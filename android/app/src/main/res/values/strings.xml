@@ -1,9 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">班车查询</string>
+    <string name="tab_campus">一三号院</string>
+    <string name="tab_inner">三号院内</string>
+    <string name="tab_settings">设置</string>
+    <string name="title_campus">一三号院通勤</string>
+    <string name="title_inner">三号院内通勤</string>
+    <string name="title_settings">设置</string>
+    <string name="action_refresh">刷新当前页面</string>
     <string name="update_ready_message">已同步最新班车时刻表</string>
     <string name="update_reload_now">立即刷新</string>
     <string name="update_dismiss">关闭提示</string>
-    <string name="back_to_inner_bus">← 返回三号院内通勤</string>
-    <string name="campus_link_title">一三号院间通勤</string>
+    <string name="settings_section_data">离线数据与更新</string>
+    <string name="settings_check_update">立即检查时刻表更新</string>
+    <string name="settings_clear_cache">恢复内置初始版本</string>
+    <string name="settings_section_prefs">启动偏好</string>
+    <string name="settings_default_tab_label">打开 App 默认进入</string>
+    <string name="settings_section_about">关于应用</string>
+    <string name="settings_about_desc">支持完全离线查询一三号院间与三号院内班车；联网时自动在后台同步最新时刻表与路线图。</string>
+    <string name="settings_open_github">访问 GitHub 项目</string>
+    <string name="settings_open_releases">查看 APK 新版本发布页</string>
 </resources>
