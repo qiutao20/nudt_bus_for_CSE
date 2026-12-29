@@ -14,10 +14,11 @@ android {
         applicationId = "online.qiutao20.bus2"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
 
         buildConfigField("String", "REMOTE_BASE_URL", "\"https://bus2.qiutao20.online/\"")
+        buildConfigField("String", "CAMPUS_REMOTE_BASE_URL", "\"https://nudtbus.online/\"")
     }
 
     signingConfigs {

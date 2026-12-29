@@ -1,0 +1,51 @@
+{
+  "version": "v-29fce8c87d3f",
+  "updatedAt": "2026-12-29T05:34:24.528Z",
+  "files": [
+    {
+      "path": "app.js",
+      "sha256": "62400e842fcb152a9cab0b818779d636e88bfc788cfa3e8562b2931d7094a6aa",
+      "size": 45830
+    },
+    {
+      "path": "apple-touch-icon.png",
+      "sha256": "fd1014c3b90898395198acdab204e0b1b2c7384b6d241f6aba330232cae2c84f",
+      "size": 9652
+    },
+    {
+      "path": "icon-192.png",
+      "sha256": "6bcc1944a67c241d1ac487a8c291733b1c4b5e6a88212aa236e0b14667c87673",
+      "size": 10432
+    },
+    {
+      "path": "icon-512.png",
+      "sha256": "3382a883bd5d7beded39e5992a0895b2d4ea5ec079b1cb91453f654f2b997080",
+      "size": 33109
+    },
+    {
+      "path": "icon.svg",
+      "sha256": "117679dee20b1be0a1203c8e134a46a8fc742c1b71e8998d485fa680f5672e33",
+      "size": 803
+    },
+    {
+      "path": "index.html",
+      "sha256": "7527ca0064cb5060bbf4ecb880770b3fcbf3c202122674df5ae8c88054a11030",
+      "size": 7537
+    },
+    {
+      "path": "manifest.webmanifest",
+      "sha256": "de006fcfdc82d78ab128f9fc53ae5f97273a8bb2dbd470ead7beecf1bb63b76a",
+      "size": 698
+    },
+    {
+      "path": "styles.css",
+      "sha256": "f80e46ed8630ad824bccfe33be1a79e294742140311caed82033c678b3785f26",
+      "size": 18611
+    },
+    {
+      "path": "sw.js",
+      "sha256": "d96af980487cd2ce9d7e3c291f06da8613d0c4cd19028ec6a97d5bc223eb88eb",
+      "size": 2852
+    }
+  ]
+}

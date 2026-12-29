@@ -3,6 +3,7 @@ package online.qiutao20.bus2
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
@@ -25,8 +26,10 @@ import java.util.concurrent.Executors
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
+    private lateinit var campusTopBar: View
     private lateinit var updateBanner: View
-    private lateinit var cacheManager: WebCacheManager
+    private lateinit var webCacheManager: WebCacheManager
+    private lateinit var campusCacheManager: WebCacheManager
 
     @Volatile
     private lateinit var assetLoader: WebViewAssetLoader
@@ -39,16 +42,31 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        cacheManager = WebCacheManager(applicationContext, BuildConfig.REMOTE_BASE_URL)
+        webCacheManager = WebCacheManager(
+            context = applicationContext,
+            remoteBaseUrl = BuildConfig.REMOTE_BASE_URL,
+            siteId = "web"
+        )
+        campusCacheManager = WebCacheManager(
+            context = applicationContext,
+            remoteBaseUrl = BuildConfig.CAMPUS_REMOTE_BASE_URL,
+            siteId = "campus"
+        )
         assetLoader = buildAssetLoader()
 
         webView = findViewById(R.id.webView)
+        campusTopBar = findViewById(R.id.campusTopBar)
         updateBanner = findViewById(R.id.updateBanner)
 
+        findViewById<Button>(R.id.btnBackToInnerBus).setOnClickListener {
+            webView.loadUrl(WEB_ENTRY_URL)
+        }
         findViewById<Button>(R.id.btnReloadUpdate).setOnClickListener {
             updateBanner.visibility = View.GONE
             assetLoader = buildAssetLoader()
-            webView.loadUrl(ENTRY_URL)
+            val targetUrl = webView.url?.takeIf { it.startsWith("https://$LOCAL_HOST/") }
+                ?: WEB_ENTRY_URL
+            webView.loadUrl(targetUrl)
         }
         findViewById<ImageButton>(R.id.btnDismissUpdate).setOnClickListener {
             updateBanner.visibility = View.GONE
@@ -58,7 +76,7 @@ class MainActivity : AppCompatActivity() {
         setupBackNavigation()
 
         // Immediately load local bundled/cached web app for instant offline-first startup.
-        webView.loadUrl(ENTRY_URL)
+        webView.loadUrl(WEB_ENTRY_URL)
 
         // Check for web updates silently in the background if online.
         initialCheckTriggered = true
@@ -95,12 +113,33 @@ class MainActivity : AppCompatActivity() {
 
         webView.webChromeClient = WebChromeClient()
         webView.webViewClient = object : WebViewClient() {
+            override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
+                super.onPageStarted(view, url, favicon)
+                updateCampusTopBar(url)
+            }
+
+            override fun onPageFinished(view: WebView, url: String?) {
+                super.onPageFinished(view, url)
+                updateCampusTopBar(url)
+            }
+
             override fun shouldInterceptRequest(
                 view: WebView,
                 request: WebResourceRequest
             ): WebResourceResponse? {
                 val uri = request.url
                 if (uri.host == LOCAL_HOST) {
+                    // CampusLink analytics endpoint does not exist locally; return fast empty response.
+                    if (uri.path?.startsWith("/campus/api/") == true) {
+                        return WebResourceResponse(
+                            "application/json",
+                            "utf-8",
+                            204,
+                            "No Content",
+                            emptyMap(),
+                            ByteArrayInputStream(ByteArray(0))
+                        )
+                    }
                     return assetLoader.shouldInterceptRequest(uri)
                 }
                 // Avoid blocking offline startup on optional external feedback SDK.
@@ -119,8 +158,17 @@ class MainActivity : AppCompatActivity() {
                 request: WebResourceRequest
             ): Boolean {
                 val uri = request.url
-                if (uri.host == LOCAL_HOST) {
+                val host = uri.host?.lowercase()
+                if (host == LOCAL_HOST) {
                     return false
+                }
+                if (host == "nudtbus.online" || host == "www.nudtbus.online") {
+                    view.loadUrl(CAMPUS_ENTRY_URL)
+                    return true
+                }
+                if (host == "bus2.qiutao20.online") {
+                    view.loadUrl(WEB_ENTRY_URL)
+                    return true
                 }
                 openExternalUrl(uri)
                 return true
@@ -128,30 +176,43 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun updateCampusTopBar(url: String?) {
+        val isCampus = url?.startsWith("https://$LOCAL_HOST/campus/") == true
+        campusTopBar.visibility = if (isCampus) View.VISIBLE else View.GONE
+    }
+
     private fun buildAssetLoader(): WebViewAssetLoader {
-        val activeDir = cacheManager.getActiveWebDir()
         val builder = WebViewAssetLoader.Builder()
-        if (activeDir != null) {
-            // Maps https://appassets.androidplatform.net/web/<file> -> <activeDir>/<file>
+        val webActiveDir = webCacheManager.getActiveWebDir()
+        if (webActiveDir != null) {
             builder.addPathHandler(
                 "/web/",
-                WebViewAssetLoader.InternalStoragePathHandler(this, activeDir)
-            )
-        } else {
-            // Maps https://appassets.androidplatform.net/web/<file> -> assets/web/<file>
-            builder.addPathHandler(
-                "/",
-                WebViewAssetLoader.AssetsPathHandler(this)
+                WebViewAssetLoader.InternalStoragePathHandler(this, webActiveDir)
             )
         }
+        val campusActiveDir = campusCacheManager.getActiveWebDir()
+        if (campusActiveDir != null) {
+            builder.addPathHandler(
+                "/campus/",
+                WebViewAssetLoader.InternalStoragePathHandler(this, campusActiveDir)
+            )
+        }
+        // Fallback serves bundled assets/web/* and assets/campus/*
+        builder.addPathHandler(
+            "/",
+            WebViewAssetLoader.AssetsPathHandler(this)
+        )
         return builder.build()
     }
 
     private fun triggerBackgroundUpdateCheck(force: Boolean) {
         if (!isNetworkAvailable()) return
         updateExecutor.execute {
-            val result = cacheManager.checkAndUpdate(force = force)
-            if (result is WebCacheManager.UpdateResult.Updated) {
+            val webResult = webCacheManager.checkAndUpdate(force = force)
+            val campusResult = campusCacheManager.checkAndUpdate(force = force)
+            val hasUpdate = webResult is WebCacheManager.UpdateResult.Updated ||
+                campusResult is WebCacheManager.UpdateResult.Updated
+            if (hasUpdate) {
                 runOnUiThread {
                     if (!isFinishing && !isDestroyed) {
                         updateBanner.visibility = View.VISIBLE
@@ -192,6 +253,7 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val LOCAL_HOST = "appassets.androidplatform.net"
-        private const val ENTRY_URL = "https://$LOCAL_HOST/web/index.html"
+        private const val WEB_ENTRY_URL = "https://$LOCAL_HOST/web/index.html"
+        private const val CAMPUS_ENTRY_URL = "https://$LOCAL_HOST/campus/index.html"
     }
 }

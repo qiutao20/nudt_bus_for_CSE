@@ -4,4 +4,6 @@
     <string name="update_ready_message">已同步最新班车时刻表</string>
     <string name="update_reload_now">立即刷新</string>
     <string name="update_dismiss">关闭提示</string>
+    <string name="back_to_inner_bus">← 返回三号院内通勤</string>
+    <string name="campus_link_title">一三号院间通勤</string>
 </resources>

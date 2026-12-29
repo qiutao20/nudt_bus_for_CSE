@@ -16,7 +16,9 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 class WebCacheManager(
     private val context: Context,
-    private val remoteBaseUrl: String
+    private val remoteBaseUrl: String,
+    private val siteId: String = "web",
+    private val bundledAssetsSubdir: String = siteId
 ) {
     data class ManifestFile(
         val path: String,
@@ -38,8 +40,11 @@ class WebCacheManager(
     }
 
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-    private val versionsRoot = File(context.filesDir, VERSIONS_DIR)
-    private val stagingRoot = File(context.filesDir, STAGING_DIR)
+    private val keyActiveVersion = "${siteId}_active_version"
+    private val keyLastBundledVersion = "${siteId}_last_bundled_version"
+    private val keyLastCheckAt = "${siteId}_last_check_at"
+    private val versionsRoot = File(context.filesDir, "${siteId}_versions")
+    private val stagingRoot = File(context.filesDir, "${siteId}_staging")
     private val updating = AtomicBoolean(false)
 
     init {
@@ -48,22 +53,22 @@ class WebCacheManager(
 
     private fun reconcileBundledVersion() {
         val bundled = readBundledVersion() ?: return
-        val lastBundled = prefs.getString(KEY_LAST_BUNDLED_VERSION, null)
+        val lastBundled = prefs.getString(keyLastBundledVersion, null)
         if (lastBundled != null && lastBundled != bundled) {
             // APK was upgraded with new bundled web assets: prefer them until a newer online version is fetched.
             prefs.edit()
-                .remove(KEY_ACTIVE_VERSION)
-                .putString(KEY_LAST_BUNDLED_VERSION, bundled)
+                .remove(keyActiveVersion)
+                .putString(keyLastBundledVersion, bundled)
                 .apply()
         } else if (lastBundled == null) {
             prefs.edit()
-                .putString(KEY_LAST_BUNDLED_VERSION, bundled)
+                .putString(keyLastBundledVersion, bundled)
                 .apply()
         }
     }
 
     fun getActiveWebDir(): File? {
-        val activeVersion = prefs.getString(KEY_ACTIVE_VERSION, null) ?: return null
+        val activeVersion = prefs.getString(keyActiveVersion, null) ?: return null
         val dir = File(versionsRoot, sanitizeDirName(activeVersion))
         val indexFile = File(dir, "index.html")
         return if (dir.isDirectory && indexFile.isFile) dir else null
@@ -72,7 +77,7 @@ class WebCacheManager(
     fun getCurrentVersion(): String? {
         val activeDir = getActiveWebDir()
         if (activeDir != null) {
-            val activeVersion = prefs.getString(KEY_ACTIVE_VERSION, null)
+            val activeVersion = prefs.getString(keyActiveVersion, null)
             if (!activeVersion.isNullOrBlank()) {
                 return activeVersion
             }
@@ -82,12 +87,12 @@ class WebCacheManager(
 
     private fun readBundledVersion(): String? {
         return try {
-            context.assets.open("web/version.json").use { input ->
+            context.assets.open("$bundledAssetsSubdir/version.json").use { input ->
                 val text = input.bufferedReader(Charsets.UTF_8).readText()
                 JSONObject(text).optString("version").takeIf { it.isNotBlank() }
             }
         } catch (e: Exception) {
-            Log.w(TAG, "Unable to read bundled version.json", e)
+            Log.w(TAG, "Unable to read bundled $bundledAssetsSubdir/version.json", e)
             null
         }
     }
@@ -98,26 +103,26 @@ class WebCacheManager(
         }
         try {
             val now = System.currentTimeMillis()
-            val lastCheck = prefs.getLong(KEY_LAST_CHECK_AT, 0L)
+            val lastCheck = prefs.getLong(keyLastCheckAt, 0L)
             if (!force && now - lastCheck < CHECK_INTERVAL_MS) {
                 return UpdateResult.Skipped
             }
 
             val manifestUrl = "${ensureTrailingSlash(remoteBaseUrl)}version.json?t=$now"
             val manifestJson = fetchText(manifestUrl)
-                ?: return UpdateResult.Failed("Failed to download version.json")
+                ?: return UpdateResult.Failed("Failed to download version.json ($siteId)")
 
             val manifest = parseManifest(manifestJson)
-                ?: return UpdateResult.Failed("Invalid version.json format")
+                ?: return UpdateResult.Failed("Invalid version.json format ($siteId)")
 
             val currentVersion = getCurrentVersion()
             if (manifest.version == currentVersion) {
-                prefs.edit().putLong(KEY_LAST_CHECK_AT, now).apply()
+                prefs.edit().putLong(keyLastCheckAt, now).apply()
                 return UpdateResult.UpToDate
             }
 
             if (manifest.files.none { it.path == "index.html" }) {
-                return UpdateResult.Failed("Manifest missing index.html")
+                return UpdateResult.Failed("Manifest missing index.html ($siteId)")
             }
 
             val safeName = sanitizeDirName(manifest.version)
@@ -126,7 +131,7 @@ class WebCacheManager(
                 stagingDir.deleteRecursively()
             }
             if (!stagingDir.mkdirs()) {
-                return UpdateResult.Failed("Could not create staging directory")
+                return UpdateResult.Failed("Could not create staging directory ($siteId)")
             }
 
             val stagingCanonical = stagingDir.canonicalPath
@@ -170,14 +175,14 @@ class WebCacheManager(
             }
 
             prefs.edit()
-                .putString(KEY_ACTIVE_VERSION, manifest.version)
-                .putLong(KEY_LAST_CHECK_AT, now)
+                .putString(keyActiveVersion, manifest.version)
+                .putLong(keyLastCheckAt, now)
                 .apply()
 
             cleanupOldVersions(keepDirName = safeName)
             return UpdateResult.Updated(manifest.version)
         } catch (e: Exception) {
-            Log.w(TAG, "Update check failed", e)
+            Log.w(TAG, "Update check failed ($siteId)", e)
             return UpdateResult.Failed(e.message ?: "Unknown error")
         } finally {
             updating.set(false)
@@ -232,7 +237,7 @@ class WebCacheManager(
             if (files.isEmpty()) return null
             WebManifest(version = version, updatedAt = updatedAt, files = files)
         } catch (e: Exception) {
-            Log.w(TAG, "Failed to parse version.json", e)
+            Log.w(TAG, "Failed to parse version.json ($siteId)", e)
             null
         }
     }
@@ -351,11 +356,6 @@ class WebCacheManager(
     companion object {
         private const val TAG = "WebCacheManager"
         private const val PREFS_NAME = "bus_web_cache"
-        private const val KEY_ACTIVE_VERSION = "active_version"
-        private const val KEY_LAST_BUNDLED_VERSION = "last_bundled_version"
-        private const val KEY_LAST_CHECK_AT = "last_check_at"
-        private const val VERSIONS_DIR = "web_versions"
-        private const val STAGING_DIR = "web_staging"
         private const val CONNECT_TIMEOUT_MS = 8_000
         private const val READ_TIMEOUT_MS = 15_000
         private const val CHECK_INTERVAL_MS = 6L * 60L * 60L * 1000L

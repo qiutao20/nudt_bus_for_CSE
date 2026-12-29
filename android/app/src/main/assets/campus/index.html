@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#173f35">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="去三号院上班">
+  <title>去三号院上班</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <section class="hero">
+      <div class="hero-head">
+        <div class="hero-intro">
+          <h1>去三号院上班</h1>
+          <p class="hero-copy">选择从哪上车，看现在或指定时间能坐上的校区通勤班车。</p>
+        </div>
+
+        <a class="star-link" href="https://github.com/qiutao20/nudt_bus_for_CSE" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 点个 star 支持作者（新窗口打开）">点个star支持作者~⭐</a>
+        <div class="clock-card">
+          <div class="clock-time" id="currentTime">--:--</div>
+          <p class="clock-date" id="currentDate">--</p>
+        </div>
+      </div>
+
+      <div class="query-bar">
+        <div class="top-time-field">
+          <span class="field-label">出发时间</span>
+          <div class="query-mode" role="tablist" aria-label="选择出发时间">
+            <button class="mode-button active" data-query-mode="now" type="button">现在出发</button>
+            <button class="mode-button" data-query-mode="manual" type="button">手动时间</button>
+          </div>
+        </div>
+
+        <div class="manual-field is-hidden" id="manualField">
+          <span class="field-label">查询时间（24小时制）</span>
+          <div class="manual-time-controls">
+            <input class="time-input" id="queryDate" type="date" aria-label="查询日期" disabled>
+            <select class="time-input" id="queryHour" aria-label="小时（00至23）" disabled></select>
+            <span aria-hidden="true">:</span>
+            <select class="time-input" id="queryMinute" aria-label="分钟" disabled></select>
+          </div>
+          <input id="queryDateTime" type="hidden">
+        </div>
+
+        <div class="top-stop-field">
+          <span class="field-label">从哪上车</span>
+          <div class="stop-toggle" role="tablist" aria-label="选择从哪上车">
+            <button class="stop-button active" data-stop="one" type="button">一号院</button>
+            <button class="stop-button" data-stop="garden" type="button">科大佳园</button>
+            <button class="stop-button" data-stop="three" type="button">三号院<span class="stop-direction">（去往一号院）</span></button>
+            <button class="stop-button" data-stop="threeGarden" type="button">三号院<span class="stop-direction">（去往科大佳园）</span></button>
+          </div>
+        </div>
+
+        <button class="query-submit-button" id="querySubmit" type="button">查询</button>
+      </div>
+    </section>
+
+    <section class="panel" id="queryResultPanel">
+      <div class="panel-head result-panel-head">
+        <h2>查询结果</h2>
+        <span class="schedule-badge" id="activeScheduleLabel">--</span>
+      </div>
+
+      <div class="query-meta">
+        <span class="query-reference" id="queryReferenceText">待查询</span>
+      </div>
+
+
+      <article class="next-card" id="nextCard">
+        <div class="next-top">
+          <p class="card-label" id="selectedStopLabel">一号院待查询</p>
+          <p class="next-day" id="nextDayLabel">--</p>
+        </div>
+
+        <div class="next-time" id="nextTime">--:--</div>
+        <p class="next-line" id="nextLineLabel">选择从哪上车和时间后点击查询</p>
+        <p class="wait-text" id="waitText">查询后会显示最近一班。</p>
+        <p class="trip-meta" id="tripMeta" hidden></p>
+        <p class="secondary-trip" id="secondaryTrip"></p>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>后面几班</h2>
+      </div>
+
+      <div class="timeline" id="timeline"></div>
+      <p class="timeline-note" id="timelineNote">点击查询后显示后续班次。</p>
+    </section>
+
+    <section class="panel feedback-panel">
+      <div class="panel-head">
+        <h2>意见反馈</h2>
+      </div>
+      <form class="feedback-form" id="feedbackForm">
+        <textarea class="feedback-input" id="feedbackText" rows="4" placeholder="比如：班车时间有误，或者界面哪里不顺手"></textarea>
+        <input class="time-input" id="feedbackContact" type="text" placeholder="可选：可留下邮箱或电话">
+        <button class="submit-button" type="submit">提交意见</button>
+      </form>
+      <p class="feedback-status" id="feedbackStatus">欢迎反馈班车时间和页面问题。</p>
+    </section>
+
+    <nav class="friendly-links" aria-label="友情链接">
+      <span>友情链接：</span>
+      <a href="https://bus2.qiutao20.online/" target="_blank" rel="noopener noreferrer">三号院内通勤班车小程序</a>
+    </nav>
+
+    <p class="visit-counter" id="visitCounter" hidden></p>
+  </main>
+
+  <div class="install-dialog" id="installDialog" role="dialog" aria-modal="true" aria-labelledby="installDialogTitle" aria-describedby="installDialogBody" hidden>
+    <div class="install-card">
+      <button class="install-close-button" id="installCloseButton" type="button" aria-label="关闭添加到桌面提示">x</button>
+      <p class="eyebrow">添加到桌面</p>
+      <h2 id="installDialogTitle">添加到桌面？</h2>
+      <p class="install-copy" id="installDialogBody">是否把「去三号院上班」添加到桌面？确认后手机会弹出系统安装提示。</p>
+      <ol class="install-steps" id="installSteps" hidden>
+        <li>打开浏览器分享或菜单按钮。</li>
+        <li>选择“添加到桌面”。</li>
+        <li>确认名称后点击“添加”。</li>
+      </ol>
+      <div class="install-actions">
+        <button class="install-primary-button" id="installPrimaryButton" type="button">添加</button>
+        <button class="install-secondary-button" id="installSecondaryButton" type="button">暂不</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="notice-dialog" id="holidayNoticeDialog" role="dialog" aria-modal="true" aria-labelledby="holidayNoticeTitle" aria-describedby="holidayNoticeBody" hidden>
+    <div class="notice-card">
+      <button class="notice-close-button" id="holidayNoticeCloseButton" type="button" aria-label="关闭假期停运提醒">x</button>
+      <p class="eyebrow">假期提醒</p>
+      <h2 id="holidayNoticeTitle">假期期间班车停运</h2>
+      <p class="notice-copy" id="holidayNoticeBody">自 2026 年 8 月 3 日起，假期期间班车停运，请勿按页面班次候车。具体安排请以学校最新通知为准。</p>
+      <button class="notice-primary-button" id="holidayNoticeConfirmButton" type="button">知道了</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
