@@ -852,9 +852,9 @@ function renderMainTrip(queryDate, stopId) {
     elements.nextMapButton.dataset.lineLabel = routeMap ? nextTrip.lineLabel : "";
   }
   elements.nextLineLabel.innerHTML = formatTripLineHtml(nextTrip);
-  elements.waitText.textContent = `${buildBoardingText(nextTrip, stopId)} · ${buildDepartureText(nextTrip)}`;
-  elements.tripMeta.textContent = "";
-  elements.tripMeta.hidden = true;
+  elements.waitText.textContent = buildDepartureText(nextTrip);
+  elements.tripMeta.textContent = buildBoardingText(nextTrip, stopId);
+  elements.tripMeta.hidden = false;
   elements.walkWarning.classList.toggle("is-hidden", !walkWarning);
   elements.walkWarning.textContent = walkWarning;
   renderCrowdNote(nextTrip);
@@ -869,9 +869,9 @@ function createTimelineItem(trip, queryDate, stopId) {
   const time = document.createElement("strong");
   const day = document.createElement("span");
   const line = document.createElement("p");
-  const meta = document.createElement("p");
+  const departureMeta = document.createElement("p");
+  const boardingMeta = document.createElement("p");
   const warning = document.createElement("p");
-  const wait = document.createElement("p");
 
   item.className = "timeline-item";
   head.className = "timeline-head";
@@ -879,16 +879,16 @@ function createTimelineItem(trip, queryDate, stopId) {
   time.className = "timeline-time";
   day.className = "timeline-day";
   line.className = "timeline-line";
-  meta.className = "timeline-meta";
+  departureMeta.className = "timeline-meta";
+  boardingMeta.className = "timeline-meta";
   warning.className = "timeline-warning";
-  wait.className = "timeline-wait";
 
   time.textContent = formatTripTimeDisplay(trip);
   day.textContent = getReferenceDayLabel(trip.boardingDate, queryDate);
   line.innerHTML = formatTripLineHtml(trip);
-  meta.textContent = `（${buildDepartureText(trip)}） · ${buildBoardingText(trip, stopId)}`;
+  departureMeta.textContent = buildDepartureText(trip);
+  boardingMeta.textContent = buildBoardingText(trip, stopId);
   warning.textContent = getWalkWarning(trip, stopId);
-  wait.textContent = describeTripWait(queryDate, trip);
 
   headMain.appendChild(time);
   if (trip.isFloatingArrival) {
@@ -913,7 +913,8 @@ function createTimelineItem(trip, queryDate, stopId) {
 
   item.appendChild(head);
   item.appendChild(line);
-  item.appendChild(meta);
+  item.appendChild(departureMeta);
+  item.appendChild(boardingMeta);
   if (warning.textContent) {
     item.appendChild(warning);
   }
@@ -925,7 +926,6 @@ function createTimelineItem(trip, queryDate, stopId) {
     item.appendChild(crowd);
   }
 
-  item.appendChild(wait);
   return item;
 }
 
