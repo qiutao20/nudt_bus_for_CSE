@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./icon.svg">
-  <link rel="stylesheet" href="./styles.css?v=20261229-route-map-float-time">
+  <link rel="stylesheet" href="./styles.css?v=20261229-route-map-v2">
 </head>
 <body>
   <main class="app-shell">
@@ -88,13 +88,13 @@
         <div class="next-time-row">
           <div class="next-time-group">
             <div class="next-time" id="nextTime">--:--</div>
-            <span class="next-time-hint is-hidden" id="nextTimeHint">预计到站 ±2分钟</span>
+            <span class="next-time-hint is-hidden" id="nextTimeHint">±2分钟</span>
           </div>
-          <button class="route-map-button is-hidden" id="nextMapButton" type="button" aria-label="查看当前班次路线图">
+          <button class="route-map-button is-hidden" id="nextMapButton" type="button" aria-label="点此查看路线图">
             <svg class="route-map-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
               <path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4Zm0 2.2 5 2.08v10.52l-5-2.08V6.2Zm-4 1.67 2-.83v10.52l-2 .83V7.87Zm14 8.26-3 1.25V6.86l3-1.25v10.52Z" fill="currentColor"/>
             </svg>
-            <span>查看路线图</span>
+            <span>点此查看路线图</span>
           </button>
         </div>
         <p class="next-line" id="nextLineLabel">--</p>
@@ -153,26 +153,17 @@
     </section>
   </div>
 
-  <div class="route-map-modal" id="routeMapModal" role="dialog" aria-modal="true" aria-labelledby="routeMapTitle" hidden>
+  <div class="route-map-modal" id="routeMapModal" role="dialog" aria-modal="true" aria-label="班车路线图" hidden>
     <div class="route-map-backdrop" data-route-map-close></div>
     <section class="route-map-card">
-      <div class="route-map-header">
-        <div>
-          <p class="eyebrow">班车路线抽象图</p>
-          <h2 id="routeMapTitle">路线图</h2>
-        </div>
-        <button class="route-map-close" id="routeMapClose" type="button" aria-label="关闭路线图">关闭</button>
-      </div>
+      <button class="route-map-close" id="routeMapClose" type="button" aria-label="关闭路线图">×</button>
       <div class="route-map-body">
-        <img class="route-map-image" id="routeMapImage" src="" alt="班车路线抽象图">
-      </div>
-      <div class="route-map-footer">
-        <a class="route-map-open-link" id="routeMapOpenLink" href="#" target="_blank" rel="noopener noreferrer">新窗口查看高清原图</a>
+        <img class="route-map-image" id="routeMapImage" src="" alt="班车路线图">
       </div>
     </section>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script src="./app.js?v=20261229-route-map-float-time"></script>
+  <script src="./app.js?v=20261229-route-map-v2"></script>
 </body>
 </html>

@@ -349,7 +349,7 @@ test("non-origin arrivals use a +-2 minute floating window and stay visible in q
   assert.equal(enRouteTrip.earliestBoardingDate.getMinutes(), 35);
   assert.equal(enRouteTrip.boardingDate.getMinutes(), 37);
   assert.equal(enRouteTrip.latestBoardingDate.getMinutes(), 39);
-  assert.equal(app.formatTripTimeDisplay(enRouteTrip), "07:35–07:39");
+  assert.equal(app.formatTripTimeDisplay(enRouteTrip), "07:37");
 
   // Querying at 07:38 (1 min past nominal 07:37) should still include the 07:30->07:37 trip
   const tripsAt738 = app.getUpcomingTrips(new Date(2026, 11, 29, 7, 38), "college", 3);
@@ -375,4 +375,6 @@ test("route abstract maps are configured and exist on disk", () => {
   assert.match(html, /一般浮动2分钟左右/);
   assert.match(html, /增加每一线路的运行图/);
   assert.match(html, /id="routeMapModal"/);
+  assert.match(html, /点此查看路线图/);
+  assert.doesNotMatch(html, /抽象路线图/);
 });

@@ -13,23 +13,23 @@ const UPDATE_NOTICE_EXPIRES_AT = new Date(2027, 0, 12, 0, 0, 0, 0).getTime();
 
 const ROUTE_MAPS = {
   "环线1路": {
-    title: "环线1路 · 抽象路线图",
+    title: "环线1路路线图",
     src: "./maps/loop1.png",
   },
   "观光车1路": {
-    title: "接驳车1路（一食堂路口左拐） · 抽象路线图",
+    title: "接驳车1路路线图",
     src: "./maps/shuttle1.png",
   },
   "观光车2路": {
-    title: "接驳车2路（一食堂路口右拐） · 抽象路线图",
+    title: "接驳车2路路线图",
     src: "./maps/shuttle2.png",
   },
   "就餐专线": {
-    title: "就餐专线 · 抽象路线图",
+    title: "就餐专线路线图",
     src: "./maps/dining.png",
   },
   "就餐专线v2": {
-    title: "就餐专线 · 抽象路线图",
+    title: "就餐专线路线图",
     src: "./maps/dining.png",
   },
 };
@@ -383,7 +383,9 @@ function openRouteMap(lineLabel) {
     return;
   }
 
-  elements.routeMapTitle.textContent = mapInfo.title;
+  if (elements.routeMapTitle) {
+    elements.routeMapTitle.textContent = mapInfo.title;
+  }
   elements.routeMapImage.src = mapInfo.src;
   elements.routeMapImage.alt = mapInfo.title;
   if (elements.routeMapOpenLink) {
@@ -710,10 +712,7 @@ function describeWait(fromDate, toDate) {
 }
 
 function formatTripTimeDisplay(trip) {
-  if (!trip.isFloatingArrival) {
-    return formatTime(trip.boardingDate);
-  }
-  return `${formatTime(trip.earliestBoardingDate)}–${formatTime(trip.latestBoardingDate)}`;
+  return formatTime(trip.boardingDate);
 }
 
 function describeTripWait(fromDate, trip) {
@@ -725,26 +724,22 @@ function describeTripWait(fromDate, trip) {
   const maxWait = Math.round((trip.latestBoardingDate - fromDate) / (60 * 1000));
 
   if (maxWait <= 0) {
-    return `可能刚过站或正在进站（±${ARRIVAL_FLUCTUATION_MINUTES} 分钟浮动）`;
+    return `可能刚过站或正在进站（±${ARRIVAL_FLUCTUATION_MINUTES}分钟）`;
   }
 
   if (minWait <= 0) {
     if (fromDate > trip.boardingDate) {
       return `可能刚过站或即将到站（最晚约 ${maxWait} 分钟后）`;
     }
-    return `即将到站（最晚约 ${maxWait} 分钟后）`;
+    return `即将到站（±${ARRIVAL_FLUCTUATION_MINUTES}分钟）`;
   }
 
-  if (maxWait < 60) {
-    return `约 ${minWait}–${maxWait} 分钟后`;
-  }
-
-  return `约 ${describeWait(fromDate, trip.boardingDate)}（±${ARRIVAL_FLUCTUATION_MINUTES} 分钟）`;
+  return `约 ${describeWait(fromDate, trip.boardingDate)}（±${ARRIVAL_FLUCTUATION_MINUTES}分钟）`;
 }
 
 function buildBoardingText(trip, stopId) {
   if (trip.isFloatingArrival) {
-    return `${STOPS[stopId].label} 预计 ${formatTripTimeDisplay(trip)} 到站（±${ARRIVAL_FLUCTUATION_MINUTES}分钟）`;
+    return `${STOPS[stopId].label} 预计 ${formatTime(trip.boardingDate)}（±${ARRIVAL_FLUCTUATION_MINUTES}分钟）可上车`;
   }
   return `${STOPS[stopId].label} ${formatTime(trip.boardingDate)} 可上车`;
 }
@@ -853,10 +848,10 @@ function renderMainTrip(queryDate, stopId) {
   elements.selectedStopLabel.textContent = `${STOPS[stopId].label}最近一班`;
   elements.nextDayLabel.textContent = getReferenceDayLabel(nextTrip.boardingDate, queryDate);
   elements.nextTime.textContent = formatTripTimeDisplay(nextTrip);
-  elements.nextTime.classList.toggle("next-time--range", Boolean(nextTrip.isFloatingArrival));
+  elements.nextTime.classList.remove("next-time--range");
   if (elements.nextTimeHint) {
     elements.nextTimeHint.classList.toggle("is-hidden", !nextTrip.isFloatingArrival);
-    elements.nextTimeHint.textContent = `预计到站 ±${ARRIVAL_FLUCTUATION_MINUTES}分钟`;
+    elements.nextTimeHint.textContent = `±${ARRIVAL_FLUCTUATION_MINUTES}分钟`;
   }
   if (elements.nextMapButton) {
     elements.nextMapButton.classList.toggle("is-hidden", !routeMap);
@@ -870,7 +865,7 @@ function renderMainTrip(queryDate, stopId) {
   elements.walkWarning.textContent = walkWarning;
   renderCrowdNote(nextTrip);
   elements.secondaryTrip.textContent = secondTrip
-    ? `下一班 ${formatTripTimeDisplay(secondTrip)}${secondTrip.isFloatingArrival ? "（±2分）" : ""} · （${buildDepartureText(secondTrip)}）`
+    ? `下一班 ${formatTripTimeDisplay(secondTrip)}${secondTrip.isFloatingArrival ? `（±${ARRIVAL_FLUCTUATION_MINUTES}分钟）` : ""} · （${buildDepartureText(secondTrip)}）`
     : "当天没有更多班次";
 }
 
@@ -906,7 +901,7 @@ function createTimelineItem(trip, queryDate, stopId) {
   if (trip.isFloatingArrival) {
     const floatBadge = document.createElement("span");
     floatBadge.className = "timeline-float-badge";
-    floatBadge.textContent = `±${ARRIVAL_FLUCTUATION_MINUTES}分`;
+    floatBadge.textContent = `±${ARRIVAL_FLUCTUATION_MINUTES}分钟`;
     headMain.appendChild(floatBadge);
   }
   headMain.appendChild(day);
@@ -918,7 +913,7 @@ function createTimelineItem(trip, queryDate, stopId) {
     mapButton.type = "button";
     mapButton.className = "route-map-button route-map-button--compact";
     mapButton.dataset.lineLabel = trip.lineLabel;
-    mapButton.innerHTML = `${ROUTE_MAP_ICON_SVG}<span>路线图</span>`;
+    mapButton.innerHTML = `${ROUTE_MAP_ICON_SVG}<span>点此查看路线图</span>`;
     mapButton.addEventListener("click", () => openRouteMap(trip.lineLabel));
     head.appendChild(mapButton);
   }

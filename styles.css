@@ -613,47 +613,44 @@ body.map-open {
   display: flex;
   flex-direction: column;
   width: min(680px, 100%);
-  max-height: min(90vh, 860px);
-  padding: 18px;
+  max-height: min(92vh, 880px);
+  padding: 8px;
   border: 1px solid rgba(23, 63, 53, 0.16);
   border-radius: var(--radius-lg);
-  background: #fffdf8;
+  background: #fdfdfb;
   box-shadow: 0 24px 70px rgba(23, 63, 53, 0.3);
 }
 
-.route-map-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.route-map-header h2 {
-  margin-top: 4px;
-  line-height: 1.35;
-}
-
 .route-map-close {
-  flex: 0 0 auto;
-  padding: 9px 14px;
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
   border: 1px solid rgba(23, 63, 53, 0.16);
-  border-radius: var(--radius-md);
-  background: rgba(23, 63, 53, 0.06);
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.92);
   color: var(--brand);
+  font-size: 1.35rem;
   font-weight: 700;
+  line-height: 1;
   cursor: pointer;
+  box-shadow: 0 4px 12px rgba(23, 63, 53, 0.14);
 }
 
 .route-map-close:hover {
-  background: rgba(23, 63, 53, 0.12);
+  background: #fff;
 }
 
 .route-map-body {
-  margin-top: 14px;
   overflow: auto;
   border-radius: var(--radius-md);
   background: #fdfdfb;
-  border: 1px solid rgba(23, 63, 53, 0.08);
   text-align: center;
 }
 
@@ -661,23 +658,6 @@ body.map-open {
   display: block;
   width: 100%;
   height: auto;
-}
-
-.route-map-footer {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 12px;
-}
-
-.route-map-open-link {
-  color: var(--highlight);
-  font-size: 0.92rem;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.route-map-open-link:hover {
-  text-decoration: underline;
 }
 
 @media (max-width: 640px) {
